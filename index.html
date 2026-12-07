@@ -149,7 +149,7 @@
   }
   // Kod na serwer razem z adresem IP tego telefonu: nowa apka zapyta o niego
   // jeszcze przed rejestracją i kod wpisze się sam — także bez schowka.
-  var SB_URL = "__SUPABASE_URL__", SB_KEY = "__SUPABASE_ANON_KEY__";
+  var SB_URL = "https://cfkxacihfanusucnmdap.supabase.co", SB_KEY = "sb_publishable_s7rZVdW-4_QHnM89H8nb7g_QcRNLtzS";
   var saved = !code || SB_URL.indexOf("__") === 0 ? Promise.resolve() : fetch(SB_URL.replace(/\/$/, "") + "/rest/v1/rpc/invite_hint_put", {
     method: "POST", keepalive: true,
     headers: { "Content-Type": "application/json", apikey: SB_KEY, Authorization: "Bearer " + SB_KEY },
