@@ -141,18 +141,28 @@
     open.href = "kx://z/" + code;
   }
 
-  // Kod do schowka: świeżo zainstalowany XXXKX odczyta go po zalogowaniu i sam doda znajomego.
+  // Kod do schowka: świeżo zainstalowany XXXKX odczyta go przy pierwszym uruchomieniu.
+  // (Przeglądarka zwykle pozwala na to dopiero po dotknięciu przycisku.)
   function copy() {
     if (!code || !navigator.clipboard) return;
     navigator.clipboard.writeText("KX-ZAPROSZENIE:" + code).catch(function () {});
   }
+  // Kod na serwer razem z adresem IP tego telefonu: nowa apka zapyta o niego
+  // jeszcze przed rejestracją i kod wpisze się sam — także bez schowka.
+  var SB_URL = "__SUPABASE_URL__", SB_KEY = "__SUPABASE_ANON_KEY__";
+  var saved = !code || SB_URL.indexOf("__") === 0 ? Promise.resolve() : fetch(SB_URL.replace(/\/$/, "") + "/rest/v1/rpc/invite_hint_put", {
+    method: "POST", keepalive: true,
+    headers: { "Content-Type": "application/json", apikey: SB_KEY, Authorization: "Bearer " + SB_KEY },
+    body: JSON.stringify({ p_code: code }),
+  }).catch(function () {});
   function go() {
     copy();
     location.href = android && intent ? intent : APK;
   }
   document.getElementById("go").addEventListener("click", go);
   copy();
-  if (android) setTimeout(go, 400);
+  // Pobieranie rusza samo, gdy kod jest już zapisany na serwerze (najdłużej po 1,5 s).
+  if (android) Promise.race([saved, new Promise(function (r) { setTimeout(r, 1500); })]).then(function () { setTimeout(go, 200); });
 })();
 </script>
 </body>
